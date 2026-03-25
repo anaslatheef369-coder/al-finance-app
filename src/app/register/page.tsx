@@ -72,7 +72,7 @@ export default function Register() {
                 <label className="form-label">Currency</label>
                 <select className="form-input" value={currency} onChange={e => setCurrency(e.target.value)}>
                   <option value="USD">🇺🇸 USD ($)</option>
-                  <option value="AED">🇦🇪 AED (د.إ)</option>
+                  <option value="AED">🇦🇪 AED (AED)</option>
                   <option value="INR">🇮🇳 INR (₹)</option>
                 </select>
               </div>

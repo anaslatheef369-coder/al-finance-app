@@ -23,7 +23,7 @@ export default function Sidebar({ user }: { user: any }) {
       <div className="sidebar-brand">
         <div className="sidebar-logo">
           <div className="sidebar-logo-icon">💰</div>
-          <span>WealthSync</span>
+          <span>AL-Finance</span>
         </div>
       </div>
 

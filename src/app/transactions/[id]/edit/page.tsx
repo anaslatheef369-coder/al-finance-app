@@ -87,7 +87,7 @@ export default function EditTransaction({ params }: { params: Promise<{ id: stri
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>Amount</div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                   <span style={{ fontSize: '2rem', color: isIncome ? 'var(--teal)' : 'var(--red)', fontWeight: 700 }}>
-                    {user?.currency === 'AED' ? 'د.إ' : user?.currency === 'INR' ? '₹' : '$'}
+                    {user?.currency === 'AED' ? 'AED' : user?.currency === 'INR' ? '₹' : '$'}
                   </span>
                   <input type="number" step="0.01" min="0" required autoFocus value={amount} onChange={e => setAmount(e.target.value)}
                     style={{ border: 'none', outline: 'none', fontSize: '2.5rem', fontWeight: 800, width: '180px', textAlign: 'center', color: isIncome ? 'var(--teal)' : 'var(--red)', background: 'transparent' }}

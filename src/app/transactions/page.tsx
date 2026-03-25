@@ -47,7 +47,7 @@ export default function TransactionsList() {
 
   const getCurrencySymbol = (code: string) => {
     switch (code) {
-      case 'AED': return 'د.إ ';;
+      case 'AED': return 'AED ';;
       case 'INR': return '₹';
       default: return '$';
     }

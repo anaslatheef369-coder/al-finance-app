@@ -84,7 +84,7 @@ export default function Dashboard() {
   if (!user) return null;
 
   // Currency
-  const sym = user.currency === 'AED' ? 'د.إ ' : user.currency === 'INR' ? '₹' : '$';
+  const sym = user.currency === 'AED' ? 'AED ' : user.currency === 'INR' ? '₹' : '$';
   const fmt = (n: number) => `${sym}${n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
   // Filter transactions

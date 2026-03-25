@@ -29,7 +29,7 @@ export default function Login() {
             <div className="auth-logo-icon">💰</div>
           </div>
           <h1 className="auth-title">Welcome back</h1>
-          <p className="auth-subtitle">Sign in to your WealthSync account</p>
+          <p className="auth-subtitle">Sign in to your AL-Finance account</p>
         </div>
         {error && <div className="form-error">{error}</div>}
         <form onSubmit={handleLogin}>
