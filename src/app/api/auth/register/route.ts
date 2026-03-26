@@ -18,11 +18,34 @@ export async function POST(req: NextRequest) {
     const { data, error } = await insforge.auth.signUp({ email, password, name })
 
     if (error || !data) {
-      if (error?.message?.includes('Signups not allowed')) return NextResponse.json({ error: 'User already exists or signups disabled' }, { status: 400 })
+      // If user already exists, try to resend verification so they can complete the OTP step
+      const alreadyExists = error?.message?.toLowerCase().includes('already exists') ||
+        error?.message?.includes('409') ||
+        (error as any)?.statusCode === 409
+      if (alreadyExists) {
+        try {
+          await insforge.auth.resendVerificationEmail({ email })
+          cookieStore.set('pending_currency', currency || 'USD', { httpOnly: true, path: '/', maxAge: 600 })
+          cookieStore.set('pending_name', name || '', { httpOnly: true, path: '/', maxAge: 600 })
+          return NextResponse.json({ requireEmailVerification: true, email, resent: true })
+        } catch {
+          // If resend also fails (e.g. user is already verified), show sign in prompt
+          return NextResponse.json({ error: 'An account with this email already exists. Please sign in.' }, { status: 400 })
+        }
+      }
+      if (error?.message?.includes('Signups not allowed')) return NextResponse.json({ error: 'Registrations are currently disabled' }, { status: 400 })
       return NextResponse.json({ error: error?.message || 'Registration failed' }, { status: 400 })
     }
     if ((data.user as any)?.identities && (data.user as any).identities.length === 0) {
-      return NextResponse.json({ error: 'User already exists' }, { status: 400 })
+      // Supabase-style: user exists but unverified — resend OTP
+      try {
+        await insforge.auth.resendVerificationEmail({ email })
+        cookieStore.set('pending_currency', currency || 'USD', { httpOnly: true, path: '/', maxAge: 600 })
+        cookieStore.set('pending_name', name || '', { httpOnly: true, path: '/', maxAge: 600 })
+        return NextResponse.json({ requireEmailVerification: true, email, resent: true })
+      } catch {
+        return NextResponse.json({ error: 'An account with this email already exists. Please sign in.' }, { status: 400 })
+      }
     }
 
     // If email verification is required, pass back the flag
