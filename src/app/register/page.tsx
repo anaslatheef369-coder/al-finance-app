@@ -10,6 +10,7 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [currency, setCurrency] = useState('USD');
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
@@ -18,7 +19,12 @@ export default function Register() {
   const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(''); setLoading(true);
+    e.preventDefault();
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    setError(''); setLoading(true);
     const res = await fetch('/api/auth/register', {
       method: 'POST', body: JSON.stringify({ name, email, password, currency }),
       headers: { 'Content-Type': 'application/json' }
@@ -79,6 +85,10 @@ export default function Register() {
               <div className="form-group">
                 <label className="form-label">Password</label>
                 <input type="password" required className="form-input" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 6 characters" minLength={6} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Confirm Password</label>
+                <input type="password" required className="form-input" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Min. 6 characters" minLength={6} />
               </div>
               <button type="submit" disabled={loading} className="btn btn-teal btn-lg" style={{ marginTop: '8px' }}>
                 {loading ? 'Creating account...' : 'Create Account'}

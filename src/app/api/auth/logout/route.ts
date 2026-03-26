@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 
 export async function POST() {
   const cookieStore = await cookies()
-  cookieStore.delete('insforge_access_token')
-  cookieStore.delete('insforge_refresh_token')
+  cookieStore.delete({ name: 'insforge_access_token', path: '/', sameSite: 'lax' })
+  cookieStore.delete({ name: 'insforge_refresh_token', path: '/', sameSite: 'lax' })
   return NextResponse.json({ success: true })
 }

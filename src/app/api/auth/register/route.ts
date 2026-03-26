@@ -4,6 +4,11 @@ import { cookies } from 'next/headers'
 
 export async function POST(req: NextRequest) {
   try {
+    const cookieStore = await cookies()
+    cookieStore.delete('insforge_access_token')
+    cookieStore.delete('insforge_refresh_token')
+    cookieStore.delete('pending_currency')
+
     const { email, password, name, currency } = await req.json()
     if (!email || !password || !name) {
       return NextResponse.json({ error: 'Name, email and password are required' }, { status: 400 })
@@ -12,27 +17,33 @@ export async function POST(req: NextRequest) {
     const insforge = createInsForgeServerClient()
     const { data, error } = await insforge.auth.signUp({ email, password, name })
 
-    if (error || !data || !data.user) {
+    if (error || !data) {
+      if (error?.message?.includes('Signups not allowed')) return NextResponse.json({ error: 'User already exists or signups disabled' }, { status: 400 })
       return NextResponse.json({ error: error?.message || 'Registration failed' }, { status: 400 })
+    }
+    if ((data.user as any)?.identities && (data.user as any).identities.length === 0) {
+      return NextResponse.json({ error: 'User already exists' }, { status: 400 })
     }
 
     // If email verification is required, pass back the flag
     if (data?.requireEmailVerification) {
-      // Store currency temporarily in a cookie for the profile setup after verification
-      const cookieStore = await cookies()
+      // Store currency and name temporarily for the profile setup after verification
       cookieStore.set('pending_currency', currency || 'USD', { httpOnly: true, path: '/', maxAge: 600 })
+      cookieStore.set('pending_name', name || '', { httpOnly: true, path: '/', maxAge: 600 })
       return NextResponse.json({ requireEmailVerification: true, email })
     }
 
+    const accessToken = (data as any).session?.access_token || data.accessToken;
+    const refreshToken = (data as any).session?.refresh_token || data.refreshToken;
+
     // If no verification needed, set auth cookies and create profile
-    if (data?.accessToken) {
-      const cookieStore = await cookies()
-      cookieStore.set('insforge_access_token', data.accessToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 15 })
-      if (data.refreshToken) cookieStore.set('insforge_refresh_token', data.refreshToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 })
+    if (accessToken) {
+      cookieStore.set('insforge_access_token', accessToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 15 })
+      if (refreshToken) cookieStore.set('insforge_refresh_token', refreshToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 })
 
       // Create user profile
-      const authedClient = createInsForgeServerClient(data.accessToken)
-      await authedClient.database.from('user_profiles').insert([{ id: data.user.id, name, currency: currency || 'USD' }])
+      const authedClient = createInsForgeServerClient(accessToken)
+      await authedClient.database.from('user_profiles').insert([{ id: data.user!.id, name, currency: currency || 'USD' }])
 
       return NextResponse.json({ success: true })
     }

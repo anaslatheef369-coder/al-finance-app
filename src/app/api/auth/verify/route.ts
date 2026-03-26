@@ -15,17 +15,22 @@ export async function POST(req: NextRequest) {
     }
 
     const cookieStore = await cookies()
-    cookieStore.set('insforge_access_token', data.accessToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 15 })
-    if (data.refreshToken) cookieStore.set('insforge_refresh_token', data.refreshToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 })
+    const accessToken = (data as any).session?.access_token || data.accessToken
+    const refreshToken = (data as any).session?.refresh_token || data.refreshToken
+
+    if (accessToken) cookieStore.set('insforge_access_token', accessToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 15 })
+    if (refreshToken) cookieStore.set('insforge_refresh_token', refreshToken, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 })
 
     // Create profile if needed
     const pendingCurrency = cookieStore.get('pending_currency')?.value || 'USD'
-    const authedClient = createInsForgeServerClient(data.accessToken)
+    const pendingName = cookieStore.get('pending_name')?.value || data.user.profile?.name || 'User'
+    const authedClient = createInsForgeServerClient(accessToken)
     const { data: existingProfile } = await authedClient.database.from('user_profiles').select('id').eq('id', data.user.id).maybeSingle()
     if (!existingProfile) {
-      await authedClient.database.from('user_profiles').insert([{ id: data.user.id, name: data.user.profile?.name || '', currency: pendingCurrency }])
+      await authedClient.database.from('user_profiles').insert([{ id: data.user.id, name: pendingName, currency: pendingCurrency }])
     }
     cookieStore.delete('pending_currency')
+    cookieStore.delete('pending_name')
 
     return NextResponse.json({ success: true })
   } catch (e: any) {

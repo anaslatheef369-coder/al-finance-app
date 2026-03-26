@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CashBook App Clone',
+  title: 'AL-Finance',
   description: 'Manage your cash flow seamlessly.',
 };
 
